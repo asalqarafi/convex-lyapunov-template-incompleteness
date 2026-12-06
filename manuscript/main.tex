@@ -1,0 +1,418 @@
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xurl}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}[theorem]{Definition}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Incompleteness of convex piecewise-linear Lyapunov functions]{Generic incompleteness of convex piecewise-linear Lyapunov functions for switched linear systems}
+
+\author*[1]{\fnm{Bassam} \sur{Almogadwy}}\email{bmogadwi@taibahu.edu.sa}
+\equalcont{These authors contributed equally to this work.}
+
+\author*[2]{\fnm{Abdulrahman} \sur{Alqarafi}}\email{asalqarafi@taibahu.edu.sa}
+\equalcont{These authors contributed equally to this work.}
+
+\affil[1]{\orgdiv{Department of Artificial Intelligence and Data Science, College of Computer Science and Engineering}, \orgname{Taibah University}, \orgaddress{\city{Madinah}, \country{Saudi Arabia}}}
+
+\affil[2]{\orgdiv{Department of Information Systems, College of Computer Science and Engineering}, \orgname{Taibah University}, \orgaddress{\city{Madinah}, \country{Saudi Arabia}}}
+
+\abstract{Stability of a discrete-time switched linear system under arbitrary switching is often certified by a continuous piecewise-linear Lyapunov function computed by linear programming on a fixed triangulation of the sphere. Adding constraints that make the function convex turns every feasible point into a certificate that is valid everywhere, and in the plane this convex template converges to the joint spectral radius as the triangulation is refined. We prove that it does not converge in dimension three and higher. On the standard reflected Kuhn triangulations, the Hessian of the ellipsoidal norm $\sqrt{x^\top Qx}$ satisfies the curvature constraints imposed by convexity if and only if $Q$ is diagonal with eigenvalue ratio at most four. For conjugated pairs of rational rotations, the convex template fails outside a closed set of conjugations of dimension six and measure zero, with a gap that is uniform in the mesh and robust to perturbations of the modes. An explicit rational pair with joint spectral radius $499/500$ and a rational common quadratic Lyapunov function is never certified at rate below $5001/5000$; the proof is an integer-certified covering of the rotation group. The obstruction extends to every dimension, to continuous time and to polytopic systems $x^+=A(x)x$. Recompiling a certificate of the unconstrained template on its own hull fan, or adapting the fan to a quadratic Lyapunov function, restores exact convex certificates.}
+
+\keywords{Switched linear systems, Joint spectral radius, Piecewise-linear Lyapunov functions, Convex certificates, Linear programming, Robust stability}
+
+\pacs[MSC Classification]{93D30, 93C55, 93D09, 15A60, 90C05}
+
+\maketitle
+
+\section{Introduction}
+
+A discrete-time switched linear system $x_{k+1}=A_{\sigma_k}x_k$ with modes $\mathcal A=\{A_1,\dots,A_m\}\subset\mathbb R^{n\times n}$ and arbitrary switching is uniformly exponentially stable if and only if its joint spectral radius (JSR) $\hat\rho(\mathcal A)$ is smaller than one \citep{rotastrang1960,jungers2009,liberzon2003,linantsaklis2009}. Equivalently, some norm decreases along every mode \citep{molchanov1989}. Quadratic norms can be computed by semidefinite programming but are conservative by a factor that grows with the dimension \citep{andoshih1998,parrilo2008}; polyhedral norms are universal but may need arbitrarily many facets \citep{blanchini1995,ahmadijungers2016,guglielmi2013}.
+
+A line of work by Hafstein and coauthors computes continuous piecewise-affine (CPA) Lyapunov functions by linear programming on a fixed triangulation, first for nonlinear systems \citep{hafstein2004} and then for switched systems \citep{gieslhafstein2010,gieslhafstein2015,andersen2023,hafstein2023}. For discrete-time switched linear systems, \citet{palacios2024} add linear inequalities across adjacent simplices that make the computed function convex, so that the decrease conditions at the vertices imply decrease everywhere. \citet{hafstein2025} proved that this convex linear program succeeds for every exponentially stable system in the plane when the triangulation is fine enough. That proof does not cover $n\ge3$. \citet{palacios2026} treat continuous time with piecewise-quadratic functions, and \citet{mason2023} study which classes of Lyapunov functions are universal for linear switched systems.
+
+Convex certificates matter beyond switched linear systems, because many nonlinear systems are analysed through a polytopic linear model: the dynamics are written as $x_{k+1}=A(x_k)x_k$ or $\dot x=A(x)x$, and the state-dependent matrix $A(x)$ is only known to lie in the convex hull of finitely many vertex matrices. Saturations, sector-bounded nonlinearities, quasi-linear parameter-varying models and piecewise-linear systems all lead to models of this kind \citep{boyd1994,benabdallah2010,fan2022}. A Lyapunov function that decreases along every vertex matrix and is convex then decreases along every nonlinear system of the class (Proposition~\ref{prop:nonlinear}). The question how well such certificates can be computed therefore reduces to the switched linear system formed by the vertices.
+
+This paper answers the open case negatively, and it identifies exactly which norms the convex template can reproduce. Write $\lambda^*_{\rm cvx}(T_K)$ for the best rate certified by a convex function that is linear on the cones of the standard triangulation $T_K$ of mesh $1/K$ (Section~\ref{sec:prelim}). The contributions are the following.
+\begin{enumerate}
+\item \emph{Classification} (Theorem~\ref{thm:class}). In dimension three, the Hessian of the norm $\sqrt{x^\top Qx}$ lies in the curvature cone allowed by $T_K$ on every facet if and only if $Q$ is diagonal with $\max_iQ_{ii}\le4\min_iQ_{ii}$.
+\item \emph{Equivalence and genericity} (Theorems~\ref{thm:equiv}--\ref{thm:robust}). For a family $L\mathcal RL^{-1}$, where $\mathcal R$ is a pair of rational rotations generating a dense subgroup of $SO(3)$, $\lambda^*_{\rm cvx}(T_K)\to\hat\rho$ if and only if the invariant norm $\|L^{-1}x\|_2$ is a uniform limit of admissible convex functions. For every $L$ outside a closed semialgebraic set of dimension six in $GL_3$, $\lambda^*_{\rm cvx}(T_K)\ge c(L)\,\hat\rho$ with $c(L)>1$ independent of $K$. The gap persists under perturbations of the modes.
+\item \emph{An explicit certificate} (Theorem~\ref{thm:explicit}). A rational pair with $\hat\rho=499/500$ and a rational common quadratic Lyapunov function satisfies $\lambda^*_{\rm cvx}(T_K)>5001/5000$ for every $K$. The proof uses an integer certificate of a covering of $SO(3)$ by $33{,}554{,}430$ words.
+\item \emph{Extensions} (Theorems~\ref{thm:ndim} and~\ref{thm:ct}). Irreducible rational counterexamples exist in every dimension $n\ge3$, and the obstruction holds for the convex continuous-time template with an explicit rate gap.
+\item \emph{Nonlinear systems} (Proposition~\ref{prop:nonlinear} and Corollary~\ref{cor:nonlinear}). A convex certificate for the vertices is a certificate for every nonlinear system of the polytopic class, and conversely a function on the fan that certifies the whole class satisfies the template inequalities. Hence there are polytopic classes of nonlinear systems, all globally exponentially stable with a common quadratic Lyapunov function, that no convex function on any $T_K$ certifies.
+\item \emph{Remedies} (Theorems~\ref{thm:recompile} and~\ref{thm:metric}). Every certificate of the template without convexity constraints can be recompiled exactly into a convex one on its own hull fan. A rational common quadratic Lyapunov function yields a convex certificate on an adapted fan with $O(\delta^{-1})$ rays at rate $\rho/(1-\delta)$.
+\end{enumerate}
+The mechanism behind the obstruction is known from finite elements: convex piecewise-linear functions on a fixed mesh can only approximate convex functions whose Hessians lie in a cone determined by the edge directions \citep{chone2001,aguilera2009,wachsmuth2017,mirebeau2016}. The contribution here is its exact form for the triangulations used in Lyapunov computations, its consequences for the joint spectral radius and for the robust stability analysis of polytopic nonlinear systems, and the constructive remedies.
+
+Every theorem, lemma and proposition has a complete proof in the paper. \emph{Exact computation} means an integer or rational check whose input and output are distributed with the code. \emph{Numerical observation} means a floating-point linear program and is reported as evidence only. Code, certificates and the scripts that reproduce every table and figure are openly available at \url{https://github.com/asalqarafi/convex-lyapunov-template-incompleteness}.
+
+\section{Templates on fans}\label{sec:prelim}
+
+\subsection{Fans, templates and soundness}
+
+A \emph{gauge} is a positively homogeneous, convex function that is positive away from the origin. A \emph{fan} $\Sigma$ in $\mathbb R^n$ is a finite set of simplicial cones, each spanned by $n$ linearly independent rays among $r_1,\dots,r_N$, that cover $\mathbb R^n$ and meet face to face. For $y\in\mathbb R^N_{>0}$ let $V_y$ be the function that is linear on every cone of $\Sigma$ and satisfies $V_y(r_s)=y_s$.
+
+\begin{definition}[Templates]\label{def:template}
+For a fan $\Sigma$ and modes $\mathcal A$,
+\begin{align*}
+\lambda^*(\Sigma)&=\inf\{\lambda:\ \exists\,y>0,\ V_y(A_ir_s)\le\lambda y_s\ \forall i,s\},\\
+\lambda^*_{\rm cvx}(\Sigma)&=\inf\{\lambda:\ \exists\,y>0,\ V_y \text{ convex},\\
+&\hphantom{=\inf\{\lambda:\ }V_y(A_ir_s)\le\lambda y_s\ \forall i,s\}.
+\end{align*}
+We call them the \emph{free} and the \emph{convex} template.
+\end{definition}
+
+Both are linear programs for fixed $\lambda$: $V_y(A_ir_s)$ is linear in $y$ (the conic coordinates of $A_ir_s$ in a cone that contains it), and convexity of $V_y$ is equivalent to one linear inequality per pair of adjacent cones. If $\{a,b,c\}$ and $\{a,b,d\}$ span adjacent cones in $\mathbb R^3$ and $r_d=\alpha r_a+\beta r_b+\gamma r_c$, the inequality is $y_d\ge\alpha y_a+\beta y_b+\gamma y_c$.
+
+\begin{lemma}[Soundness]\label{lem:sound}
+If $V_y$ is convex and $V_y(A_ir_s)\le\lambda y_s$ for all $i,s$, then $V_y$ is a gauge with $V_y(A_ix)\le\lambda V_y(x)$ for all $x$. Without convexity, the gauge $G_y(x)=\min\{\sum_sc_sy_s:\ \sum_sc_sr_s=x,\ c\ge0\}$ satisfies $G_y\le V_y$ and $G_y(A_ix)\le\lambda G_y(x)$. Hence $\hat\rho(\mathcal A)\le\lambda^*(\Sigma)\le\lambda^*_{\rm cvx}(\Sigma)$.
+\end{lemma}
+
+\begin{proof}
+For $x=\sum_l\beta_lr_{s_l}$ in a cone of $\Sigma$, subadditivity of the convex, positively homogeneous $V_y$ gives $V_y(A_ix)\le\sum_l\beta_lV_y(A_ir_{s_l})\le\lambda\sum_l\beta_ly_{s_l}=\lambda V_y(x)$. For $G_y$, write $A_ir_s=\sum_t\beta_{st}r_t$ with the conic coordinates used in $V_y$, so that $\sum_t\beta_{st}y_t\le\lambda y_s$. If $x=\sum_sc_sr_s$ is optimal for $G_y(x)$, then $A_ix=\sum_{s,t}c_s\beta_{st}r_t$, and $G_y(A_ix)\le\sum_{s,t}c_s\beta_{st}y_t\le\lambda G_y(x)$. This is the vertex characterization of contractive polyhedral sets \citep{blanchini1995,blanchini2015}. Positivity of $G_y$ follows from $G_y(x)\ge\|x\|_2\min_sy_s/\|r_s\|_2$. A norm that contracts at rate $\lambda$ bounds $\hat\rho$ by $\lambda$.
+\end{proof}
+
+Rescaling a ray does not change either value, and an invertible change of coordinates transports both templates.
+
+\begin{proposition}[Linear covariance]\label{prop:cov}
+For invertible $L$, let $L\Sigma$ be the fan with rays $Lr_s$. Then $\lambda^*_{\rm cvx}(L\Sigma;L\mathcal AL^{-1})=\lambda^*_{\rm cvx}(\Sigma;\mathcal A)$, and the same holds for $\lambda^*$.
+\end{proposition}
+
+\begin{proof}
+$V\mapsto V\circ L^{-1}$ maps functions linear on the cones of $\Sigma$ to functions linear on the cones of $L\Sigma$, preserves convexity, and maps the inequalities at $r_s$ for $\mathcal A$ to those at $Lr_s$ for $L\mathcal AL^{-1}$.
+\end{proof}
+
+\subsection{Polytopic nonlinear systems}
+
+For modes $\mathcal A$ let $\mathcal N(\mathcal A)$ be the set of maps $f:\mathbb R^n\to\mathbb R^n$ of the form $f(x)=A(x)x$ with $A(x)\in\operatorname{conv}\mathcal A$ for every $x$. No regularity of $x\mapsto A(x)$ is assumed. The class contains the switched system under arbitrary time- or state-dependent switching and every nonlinear system enclosed in the polytopic linear model $\mathcal A$ \citep{boyd1994}.
+
+\begin{proposition}[Polytopic nonlinear systems]\label{prop:nonlinear}
+(a) If $V$ is a gauge with $V(A_ix)\le\lambda V(x)$ for all $i$ and $x$, then $V(f(x))\le\lambda V(x)$ for every $f\in\mathcal N(\mathcal A)$ and every $x$, and every trajectory of $x_{k+1}=f_k(x_k)$ with $f_k\in\mathcal N(\mathcal A)$ satisfies $V(x_k)\le\lambda^kV(x_0)$. This applies to $V_y$ of Lemma~\ref{lem:sound} when $V_y$ is convex, and to $G_y$ in general.
+(b) Conversely, if $V$ is linear on the cones of $\Sigma$, positive away from the origin, and satisfies $V(f(x))\le\lambda V(x)$ for every $f\in\mathcal N(\mathcal A)$ and every $x$, then $y_s=V(r_s)$ satisfies $V_y(A_ir_s)\le\lambda y_s$ for all $i,s$.
+Hence $\lambda^*_{\rm cvx}(\Sigma)$ is the best uniform contraction rate of the class $\mathcal N(\mathcal A)$ that can be certified by a convex function linear on the cones of $\Sigma$.
+\end{proposition}
+
+\begin{proof}
+(a) If $A(x)=\sum_i\theta_iA_i$ with $\theta_i\ge0$ and $\sum_i\theta_i=1$, subadditivity and positive homogeneity of $V$ give $V(f(x))\le\sum_i\theta_iV(A_ix)\le\lambda V(x)$; the bound on trajectories follows by induction. The gauges $V_y$ (convex case) and $G_y$ satisfy the hypothesis by Lemma~\ref{lem:sound}. (b) The constant maps $f(x)=A_ix$ belong to $\mathcal N(\mathcal A)$; evaluate at $x=r_s$.
+\end{proof}
+
+\subsection{The standard triangulation}
+
+\begin{definition}[The fans $T^n_K$]\label{def:TK}
+Let $K\ge1$. The rays of $T^n_K$ are the integer points $z$ with $\|z\|_\infty=K$. On the facet $\{x_j=\sigma K\}$, $\sigma=\pm1$, every grid cell is a product of unit intervals $[c_k,c_k+1]$ in the free coordinates $k\ne j$. Its \emph{near corner} has coordinates $a_k=c_k$ if $c_k\ge0$ and $a_k=c_k+1$ otherwise, and $d_k=\operatorname{sign}(c_k+\tfrac12)$. For every ordering $\pi$ of the free coordinates, the points $v_0=a$, $v_t=v_{t-1}+d_{\pi(t)}e_{\pi(t)}$ span one simplex. $T_K^n$ consists of the cones over these simplices. We write $T_K=T_K^3$.
+\end{definition}
+
+$T_K^n$ is the fan over the boundary simplices of the standard triangulation of $[-K,K]^n$, which reflects the Kuhn triangulation \citep{kuhn1960} into every orthant \citep{gieslhafstein2012,gieslhafstein2015,hafstein2025}. For $n=3$ and $K\le6$ we checked combinatorially that the two descriptions give the same cones (exact computation). In a facet chart $x=(u,v,1)$ of $T_K$, rescaled so that $u,v\in[-1,1]$, every edge inside the open quadrant $\{s_uu>0,\ s_vv>0\}$ has one of the directions
+\begin{equation}\label{eq:dirs}
+e_1=(1,0),\quad e_2=(0,1),\quad e_3=(1,s),\quad s=s_us_v,
+\end{equation}
+because every cell diagonal joins its near corner to the opposite corner.
+
+\begin{remark}[The published linear program]\label{rem:lp}
+The linear program of \citet{palacios2024}, in the homogeneous form on $T_K$ used by \citet{hafstein2025}, takes the values of $V$ at the rays as unknowns, imposes decrease at the rays with a positive margin, and imposes the convexity inequalities across all interior walls. Every feasible point therefore gives $y$ with $V_y$ convex and $\max_{i,s}V_y(A_ir_s)/y_s<1$. Hence $\lambda^*_{\rm cvx}(T_K)\ge1$ implies that this linear program is infeasible at level $K$.
+\end{remark}
+
+\subsection{Coverings of the rotation group}
+
+Our obstructions combine a geometric lower bound on the eccentricity of admissible functions with the following covering estimate. For invertible $L$ let $N_L(x)=\|L^{-1}x\|_2$.
+
+\begin{lemma}[Covering]\label{lem:cover}
+Let $R_1,\dots,R_m\in SO(n)$, $n\ge2$, and suppose that positive words of length at most $H$ form an $\varepsilon$-net of $SO(n)$ in the spectral norm, with $\varepsilon<1$. Let $V$ be a gauge with $V(LR_iL^{-1}x)\le\gamma V(x)$ for all $i,x$, and let $m_V$ and $M_V$ be the minimum and maximum of $V$ on $\{N_L=1\}$. Then $(1-\varepsilon)M_V\le\max\{1,\gamma^H\}\,m_V$.
+\end{lemma}
+
+\begin{proof}
+Let $N_L(x^*)=N_L(x_*)=1$ with $V(x^*)=M_V$ and $V(x_*)=m_V$. Pick $U\in SO(n)$ with $UL^{-1}x_*=L^{-1}x^*$ and a word $w$ with $\|U-R_w\|_2\le\varepsilon$. Then $x^*=LR_wL^{-1}x_*+L(U-R_w)L^{-1}x_*$. By subadditivity and $V\le M_VN_L$, $M_V\le\gamma^{|w|}m_V+\varepsilon M_V$.
+\end{proof}
+
+\section{Curvature cones and the classification}\label{sec:class}
+
+For a pair $e_a,e_b$ of the directions~\eqref{eq:dirs}, let $e_c$ be the third one, $\nu_c$ a normal to $e_c$, and $\sigma_{ab}=\operatorname{sign}((e_a\cdot\nu_c)(e_b\cdot\nu_c))$. For the three pairs, $\sigma_{12}=-s$, $\sigma_{13}=1$ and $\sigma_{23}=s$.
+
+\begin{lemma}[Four-point inequality]\label{lem:four}
+Let $f$ be convex on a closed quadrant $Q$ of a facet chart and affine on each triangle of $T_K$ in $Q$, for some $K$. Let $p=\alpha e_a$ and $q=\beta e_b$ with $a\ne b$, and suppose the parallelogram $x+[0,1]p+[0,1]q$ lies in $Q$. Then
+\begin{equation}\label{eq:four}
+\operatorname{sign}(\alpha\beta)\,\sigma_{ab}\big(f(x+p+q)+f(x)-f(x+p)-f(x+q)\big)\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The distributional Hessian of $f$ is the measure $D^2f=\sum_Ej_E\,\nu_E\nu_E^\top\,\mathcal H^1\llcorner E$ over the interior edges $E$, where $j_E\ge0$ is the jump of the normal derivative and $\nu_E$ a unit normal; $j_E\ge0$ is convexity \citep{chone2001,aguilera2009}. The second difference in~\eqref{eq:four} equals $\int_0^1\!\int_0^1p^\top D^2f(x+tp+t'q)\,q$, interpreted as the integral of the measure $p^\top D^2f\,q$ over the parallelogram (sides along $e_a$ and $e_b$ carry no mass of this measure, because $p^\top\nu_a=q^\top\nu_b=0$). Edges along $e_a$ or $e_b$ contribute zero for the same reason, and edges along $e_c$ contribute $j_E\,\alpha\beta(e_a\cdot\nu_c)(e_b\cdot\nu_c)\,\mathcal H^1$, whose sign is $\operatorname{sign}(\alpha\beta)\sigma_{ab}$.
+\end{proof}
+
+The inequalities~\eqref{eq:four} are the discrete form of the condition that the Hessian $H$ of a smooth $f$ lies in the cone $C_s=\operatorname{cone}\{\nu\nu^\top:\nu\perp e,\ e\in E_s\}$, $E_s=\{e_1,e_2,e_3\}$, that is,
+\begin{equation}\label{eq:cone}
+-sH_{12}\ge0,\quad H_{11}+sH_{12}\ge0,\quad H_{22}+sH_{12}\ge0 .
+\end{equation}
+A uniform limit of convex functions that are affine on the triangles of $T_K$ ($K\to\infty$) therefore satisfies~\eqref{eq:four}; if it is $C^2$, its chart Hessians satisfy~\eqref{eq:cone} on every open quadrant. Whether a norm satisfies~\eqref{eq:cone} is decided exactly for ellipsoidal norms. For $Q\succ0$ let $N_Q(x)=\sqrt{x^\top Qx}$.
+
+\begin{theorem}[Classification]\label{thm:class}
+The chart Hessian of $N_Q$ satisfies~\eqref{eq:cone} at every point of every open quadrant of every facet of the cube if and only if $Q$ is diagonal and $\max_iQ_{ii}\le4\min_iQ_{ii}$. Equivalently, for $Q=(LL^\top)^{-1}$: $LL^\top$ is diagonal and $\kappa_2(L)\le2$.
+\end{theorem}
+
+\begin{proof}
+On the facet $x_i=1$ write $f(u,v)=N_Q(e_i+ue_j+ve_k)$. The sign required of $f_{uv}$ by~\eqref{eq:cone} is $-s$, which changes when $u$ or $v$ changes sign; by continuity $f_{uv}=0$ on both chart axes, in particular at the origin, where
+$f_{uv}(0,0)=(q_{ii}q_{jk}-q_{ij}q_{ik})/q_{ii}^{3/2}$. The three facets give $q_{11}q_{23}=q_{12}q_{13}$, $q_{22}q_{13}=q_{12}q_{23}$ and $q_{33}q_{12}=q_{13}q_{23}$. If one off-diagonal entry vanishes, the equations force the other two to vanish. Otherwise, multiplying the first two and cancelling $q_{13}q_{23}\ne0$ gives $q_{11}q_{22}=q_{12}^2$, which contradicts $Q\succ0$. Hence $Q=\operatorname{diag}(a,b,c)$. On the facet with fixed coefficient $a$, $f=\sqrt{a+bu^2+cv^2}$ and
+\begin{gather*}
+f^3f_{uu}=b(a+cv^2),\qquad f^3f_{vv}=c(a+bu^2),\\
+f^3f_{uv}=-bcuv .
+\end{gather*}
+Then $-sf_{uv}=bc|uv|/f^3\ge0$, and the other two conditions read $a+c(v^2-|uv|)\ge0$ and $a+b(u^2-|uv|)\ge0$. On $[-1,1]^2$ the infimum of $v^2-|uv|$ is $-\tfrac14$ (approached at $|u|\to1$, $|v|\to\tfrac12$), so the conditions hold on the facet if and only if $a\ge c/4$ and $a\ge b/4$. Repeating this on the three pairs of facets gives $\min_iq_{ii}\ge\max_iq_{ii}/4$, and conversely this makes all three expressions in~\eqref{eq:cone} nonnegative. Finally, $Q$ is diagonal if and only if $LL^\top$ is, and its eigenvalue ratio is $\kappa_2(L)^2$.
+\end{proof}
+
+The necessity of a diagonal $Q$ was also checked symbolically: the three equations above have, besides diagonal $Q$, only rank-one solutions. Fig.~\ref{fig:margin} shows the smallest of the three normalized expressions in~\eqref{eq:cone} on one facet. Theorem~\ref{thm:class} is a statement about Hessians. Whether every compatible ellipsoid is a uniform limit of admissible convex functions is open (Conjecture~\ref{conj:suff}).
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_margin.pdf}
+\caption{Cone margin of the chart Hessian $H$, that is, the smallest of the three expressions in~\eqref{eq:cone} divided by $\max_{k,l}|H_{kl}|$, for the chart Hessian of $N_L(x)=\|L^{-1}x\|_2$ on the facet $x_3=1$ (numerical evaluation on a $201\times201$ grid). Left: the shear $L=I+2e_1e_2^\top$ violates~\eqref{eq:cone} on $99\%$ of the facet (minimum $-0.40$). Right: $L=\mathrm{diag}(1,1.5,1)$ satisfies it everywhere (minimum $4.4\cdot10^{-5}$), as Theorem~\ref{thm:class} predicts.}
+\label{fig:margin}
+\end{figure}
+
+\section{Spectral convergence and generic incompleteness}\label{sec:generic}
+
+Let $R_1$ and $R_2$ be the rotations by $\theta=\arccos(3/5)$ about $e_3$ and $e_1$. They are rational, and $\theta/\pi$ is irrational: otherwise $2\cos\theta=6/5$ would be an algebraic integer. The closure of the positive semigroup they generate is therefore a closed subgroup of $SO(3)$ that contains both circle subgroups, hence all of $SO(3)$ by the $ZXZ$ Euler decomposition. For $L\in GL_3(\mathbb R)$ let $\mathcal F_L=\{LR_1L^{-1},LR_2L^{-1}\}$. Its JSR is one and $N_L$ is invariant under both modes. Since the semigroup is dense in $LSO(3)L^{-1}$, the gauges invariant under $\mathcal F_L$ are the positive multiples of $N_L$.
+
+\begin{theorem}[Spectral--geometric equivalence]\label{thm:equiv}
+Let $\mathcal C_K$ be the set of gauges that are linear on the cones of $T_K$. Then $\lambda^*_{\rm cvx}(T_K;\mathcal F_L)\to1$ if and only if there are $V_K\in\mathcal C_K$ with $\sup_{N_L(x)=1}|V_K(x)-1|\to0$.
+\end{theorem}
+
+\begin{proof}
+Let $\gamma_K\downarrow1$ be feasible rates with gauges $V_K\in\mathcal C_K$ (Lemma~\ref{lem:sound}), normalized so that $m_{V_K}=1$. Fix $\varepsilon\in(0,1)$. By density and compactness, positive words of some length $H(\varepsilon)$ form an $\varepsilon$-net, and Lemma~\ref{lem:cover} gives $1\le M_{V_K}\le\gamma_K^{H(\varepsilon)}/(1-\varepsilon)$. Hence $\limsup_KM_{V_K}\le1/(1-\varepsilon)$ for every $\varepsilon$, so $M_{V_K}\to1$. Conversely, if $(1-\delta_K)N_L\le V_K\le(1+\delta_K)N_L$ with $\delta_K\to0$, invariance of $N_L$ gives $V_K(LR_iL^{-1}x)\le\frac{1+\delta_K}{1-\delta_K}V_K(x)$, which is feasible for the convex template at that rate.
+\end{proof}
+
+\begin{theorem}[Generic incompleteness]\label{thm:generic}
+Let $\mathcal E=\{L\in GL_3(\mathbb R):\ LL^\top\text{ diagonal},\ \kappa_2(L)\le2\}$. For every $L\notin\mathcal E$ there is $c(L)>1$ with
+\[
+\lambda^*_{\rm cvx}(T_K;\mathcal F_L)\ \ge\ c(L)\qquad\text{for every }K\ge1 .
+\]
+$\mathcal E$ is closed in $GL_3(\mathbb R)$, semialgebraic, of dimension six, with empty interior and Lebesgue measure zero. For every $\alpha\in(c(L)^{-1},1)$ the system $\alpha\mathcal F_L$ has JSR $\alpha<1$ and the common quadratic Lyapunov function $x^\top L^{-\top}L^{-1}x$, while $\lambda^*_{\rm cvx}(T_K;\alpha\mathcal F_L)\ge\alpha c(L)>1$ for every $K$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:class} one of the inequalities~\eqref{eq:cone} fails strictly for the chart Hessian of $N_L$ at some point of an open quadrant, hence on an open set $U$. That inequality is $\sigma_{ab}\,e_a^\top He_b\ge0$ for one pair $(a,b)$. Choose a parallelogram $x+[0,1]p+[0,1]q\subset U$ with $p=\alpha e_a$, $q=\beta e_b$, $\alpha,\beta>0$. Integrating $p^\top Hq$ over it shows that $N_L$ violates~\eqref{eq:four} strictly: if $\sigma_{ab}=1$, then $N_L(x+p)+N_L(x+q)=r\,(N_L(x)+N_L(x+p+q))$ with $r=r(L)>1$ (and symmetrically if $\sigma_{ab}=-1$). Every $V\in\mathcal C_K$ restricts on the facet to a convex function affine on the triangles of $T_K$, so by Lemma~\ref{lem:four}, $M_V(N_L(x)+N_L(x+p+q))\ge V(x)+V(x+p+q)\ge V(x+p)+V(x+q)\ge m_V\,r\,(N_L(x)+N_L(x+p+q))$. Thus $M_V/m_V\ge r$ for every $K$. Choose $\varepsilon<1-1/r$ and an $\varepsilon$-net of words of length at most $H$. If $V$ is feasible at rate $\gamma$, Lemma~\ref{lem:cover} gives $\max\{1,\gamma^H\}\ge(1-\varepsilon)r>1$, so $\gamma\ge c(L)=((1-\varepsilon)r)^{1/H}$.
+
+If $LL^\top=D^2$ is diagonal, the rows of $L$ are orthogonal and $L=DU$ with $D$ positive diagonal and $U$ orthogonal; conversely every such product has $LL^\top=D^2$. Hence $\mathcal E=\{DU:\ \max_id_i\le2\min_id_i\}$, the image of a closed set of dimension $3+3$ under a polynomial map; it is closed in $GL_3$ and semialgebraic, and its dimension six is smaller than nine. Finally, the template scales with the modes, $\lambda^*_{\rm cvx}(T_K;\alpha\mathcal A)=\alpha\lambda^*_{\rm cvx}(T_K;\mathcal A)$.
+\end{proof}
+
+Integer conjugations illustrate how small $\mathcal E$ is. If the entries of $L$ are integers in $[-B,B]$, the first row of an $L$ with orthogonal rows has at most $(2B+1)^3$ choices, the second lies in a plane and the third on a line, so at most $(2B+1)^6$ of the $(2B+1)^9$ matrices have $LL^\top$ diagonal. For $B=2$ the exact count is $4{,}608$ of the $1{,}647{,}744$ invertible matrices ($0.28\%$; bound $15{,}625$).
+
+The constant $c(L)$ is computable from a four-point ratio and a covering length, and the gap is stable under perturbations of the modes.
+
+\begin{theorem}[Robust obstruction]\label{thm:robust}
+Suppose that the template inequalities force $M_V/m_V\ge r>1$ relative to $N_L$ for every $V\in\mathcal C_K$ and every $K$, and that positive words of length at most $H$ in $R_1,R_2$ form an $\varepsilon$-net of $SO(3)$. Let $A_i'=\alpha L(R_i+E_i)L^{-1}$ with $\|E_i\|_2\le\delta$, and $e_H(\delta)=\varepsilon+H\delta(1+\delta)^{H-1}$. If $(1-e_H(\delta))r>1$, then $\lambda^*_{\rm cvx}(T_K;\{A_i'\})\ge\alpha\big((1-e_H(\delta))r\big)^{1/H}$ for every $K$, while $\hat\rho(\{A_i'\})\le\alpha(1+\delta)$.
+\end{theorem}
+
+\begin{proof}
+For a word of length $\ell\le H$, telescoping and $\|R_i\|_2=1$ give $\|(R+E)_w-R_w\|_2\le\ell\delta(1+\delta)^{\ell-1}$, so the perturbed words form an $e_H(\delta)$-net. The proof of Lemma~\ref{lem:cover} then yields $(1-e_H(\delta))M_V\le\max\{1,(\gamma/\alpha)^H\}m_V$, and $r(1-e_H(\delta))>1$ forces the second branch. The JSR bound follows from $\|R_i+E_i\|_2\le1+\delta$.
+\end{proof}
+
+\section{An explicit rational counterexample}\label{sec:explicit}
+
+\begin{theorem}[Explicit certificate]\label{thm:explicit}
+Let $L=I+2e_1e_2^\top$ and $A_i=\frac{499}{500}LR_iL^{-1}$, $i=1,2$. The matrices are rational, $P=L^{-\top}L^{-1}=\left(\begin{smallmatrix}1&-2&0\\-2&5&0\\0&0&1\end{smallmatrix}\right)$ satisfies $A_i^\top PA_i=(499/500)^2P$, $\hat\rho(\{A_1,A_2\})=499/500$, and
+\[
+\lambda^*_{\rm cvx}(T_K;\{A_1,A_2\})>5001/5000\qquad\text{for every }K\ge1 .
+\]
+Consequently the convex linear program of Remark~\ref{rem:lp} is infeasible on $T_K$ for every $K$.
+\end{theorem}
+
+\begin{proof}
+The identity for $P$ holds because $R_i$ is orthogonal, and $\hat\rho=499/500$ because the rotations have spectral radius one. On the facet $x_3=1$ take the quadrant $u\ge0\ge v$ ($s=-1$) and the square with corners $(0,0)$, $(1,0)$, $(0,-1)$, $(1,-1)$, a union of grid cells for every $K$. In each cell the diagonal joins the near corner to the far corner, so convexity across that diagonal is the cell inequality $f(\text{near})+f(\text{far})\le f(\text{other two corners})$; summing over cells (or Lemma~\ref{lem:four} with $\sigma_{12}=1$) gives $V(0,0,1)+V(1,-1,1)\le V(1,0,1)+V(0,-1,1)$ for every $V\in\mathcal C_K$. Since $N_L(u,v,1)=\sqrt{(u-2v)^2+v^2+1}$ takes the values $1,\sqrt{11},\sqrt2,\sqrt6$ at these points, $M_V/m_V\ge r_0=(\sqrt{11}+1)/(\sqrt2+\sqrt6)>1117/1000$.
+
+The covering is certified in integers. The unit quaternions $q_1=(2,0,0,1)/\sqrt5$ and $q_2=(2,1,0,0)/\sqrt5$ represent $R_1$ and $R_2$, so a word $w$ is represented by $Z_w/5^{|w|/2}$ with an integer quaternion $Z_w$, $\|Z_w\|^2=5^{|w|}$. For every $z\in\mathbb Z^4$ with $\|z\|_\infty=120$ and some coordinate equal to $120$ ($55{,}642{,}561$ points), a word with $|w|\le24$ satisfies $5000^2(z\cdot Z_w)^2\ge4999^2\|z\|^2\,5^{|w|}$, that is, $\pm Z_w/\|Z_w\|$ lies within chordal distance $1/50$ of $z/\|z\|$ (exact computation, Section~\ref{sec:evidence}). Every unit quaternion lies, up to sign, within $\sqrt3/240$ of some such $z/\|z\|$: round the free coordinates of its multiple with sup-norm $120$, and use that $x\mapsto x/\|x\|$ is $1$-Lipschitz on $\{\|x\|\ge1\}$. Since $\|R_p-R_q\|_2\le2\|p-q\|$ for unit quaternions, words of length at most $24$ form an $\varepsilon$-net with $\varepsilon=2(1/50+\sqrt3/240)<11/200$. Lemma~\ref{lem:cover} gives $(\lambda^*_{\rm cvx}/\alpha)^{24}\ge(189/200)(1117/1000)$ with $\alpha=499/500$, and the exact inequality $(5001/4990)^{24}<(189/200)(1117/1000)$ completes the proof.
+\end{proof}
+
+\begin{corollary}[An uncertifiable class of nonlinear systems]\label{cor:nonlinear}
+Let $\mathcal A=\{A_1,A_2\}$ and $P$ be as in Theorem~\ref{thm:explicit}, and $N_P(x)=\sqrt{x^\top Px}$. Every $f\in\mathcal N(\mathcal A)$ satisfies $N_P(f(x))\le\frac{499}{500}N_P(x)$, so every trajectory of $x_{k+1}=f_k(x_k)$, $f_k\in\mathcal N(\mathcal A)$, converges to the origin exponentially at rate $499/500$. Nevertheless, for every $K$ no convex function $V$ that is linear on the cones of $T_K$ and positive away from the origin satisfies $V(f(x))\le\lambda V(x)$ for all $f\in\mathcal N(\mathcal A)$ and all $x$ with $\lambda\le5001/5000$; in particular no such function proves stability of the class.
+\end{corollary}
+
+\begin{proof}
+$N_P$ is a norm and $N_P(A_ix)=\frac{499}{500}N_P(x)$, so Proposition~\ref{prop:nonlinear}(a) applies with $V=N_P$. If a convex $V$ as in the statement existed, Proposition~\ref{prop:nonlinear}(b) would make $y_s=V(r_s)$ feasible for the convex template on $T_K$ at rate $\lambda\le5001/5000$, contradicting Theorem~\ref{thm:explicit}.
+\end{proof}
+
+The class $\mathcal N(\mathcal A)$ contains smooth nonlinear maps, for instance $f(x)=\theta(x)A_1x+(1-\theta(x))A_2x$ with $\theta(x)=\frac12(1+\tanh(x_1x_3))$. Corollary~\ref{cor:nonlinear} concerns certificates that are required to hold for the whole class, which is how polytopic models are used in robust and absolute stability analysis \citep{boyd1994}; whether the convex template certifies one fixed member of the class is a weaker question that is not addressed here.
+
+By Theorem~\ref{thm:robust} with $H=24$, $\varepsilon=11/200$ and $r=1117/1000$, every system $\frac{499}{500}L(R_i+E_i)L^{-1}$ with $\|E_i\|_2\le47/200000$ is uniformly exponentially stable and is not certified by the convex template on any $T_K$ (exact computation of the two sufficient conditions; Fig.~\ref{fig:robust}). Fig.~\ref{fig:values} shows the values for the unscaled family $\mathcal F_L$: exact Farkas certificates give $\lambda^*_{\rm cvx}(T_K)\ge17/10$ for $K=4,8,16$, while exact primal certificates give $\lambda^*(T_K)\le11/10,\ 21/20,\ 51/50$ for the free template.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_values.pdf}
+\caption{Template values minus the JSR for $\mathcal F_L$, $L=I+2e_1e_2^\top$, on $T_K$, on the Freudenthal fans and on Union Jack fans. Lines: floating-point linear programs (numerical observation). Triangles: exact rational certificates on $T_K$. The free template converges; the convex one stays above $1.7$.}
+\label{fig:values}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_robust.pdf}
+\caption{Largest perturbation radius $\delta$ (grid $10^{-6}$) with $\alpha(1+\delta)<1$ (stability) and $\alpha^{24}(1-e_{24}(\delta))\,\frac{1117}{1000}>1$ (no certificate on any $T_K$, Theorem~\ref{thm:robust} with $\varepsilon=11/200$), checked in rational arithmetic, as a function of the scale $\alpha$. For $\alpha$ near one the stability condition is the binding one.}
+\label{fig:robust}
+\end{figure}
+
+\section{Every dimension and continuous time}\label{sec:ext}
+
+\begin{lemma}[Coordinate sections]\label{lem:sections}
+No cone of $T_K^n$ has rays strictly on both sides of $E=\{x_n=0\}$, every intersection of a cone with $E$ is the cone over a face of its simplex, and the cones of $T_K^n$ contained in $E$ are exactly the cones of $T_K^{n-1}$ and their faces. The same holds for every coordinate subspace.
+\end{lemma}
+
+\begin{proof}
+On a facet $x_j=\pm K$ with $j=n$, $E$ meets the cones only at the origin. Otherwise the $n$-th coordinate of the vertices of a simplex equals $a_n$ before the step in direction $n$ and $a_n+d_n$ after it. By the near-corner rule, $|a_n+d_n|=|a_n|+1$ and both values have the sign of $d_n$ when $a_n\ne0$, so $d_n(v_t)_n\ge0$ for all vertices. A point $\sum_t\beta_tv_t$ with $\beta\ge0$ lies in $E$ if and only if $a_n=0$ and the weight sits on the vertices before the step in direction $n$. These span a face, maximal in $E$ exactly when $n$ is the last coordinate of $\pi$; its vertices follow the reflected Kuhn path of the cell of $E$ with the same signs, which is a simplex of $T_K^{n-1}$. Conversely, every simplex of $T_K^{n-1}$ arises with $c_n=0$ and $n$ last. Induction gives coordinate subspaces of any dimension.
+\end{proof}
+
+The lemma was also checked in integers for $n=4$, $K=1,2,3$ and $n=5$, $K=1,2,3$ ($311{,}040$ cones for $n=5$, $K=3$). It implies that the restriction of any $V\in\mathcal C_K^n$ to $\mathrm{span}\{e_1,e_2,e_3\}$ lies in $\mathcal C_K^3$.
+
+\begin{theorem}[Every dimension]\label{thm:ndim}
+For $n\ge3$ let $R_j$ be the rotation with cosine $3/5$ in the plane $(e_j,e_{j+1})$, $j=1,\dots,n-1$, $L_n=I+2e_1e_2^\top$ and $B_j=L_nR_jL_n^{-1}$. There is a rational $\alpha_n<1$ such that $\{\alpha_nB_j\}$ is irreducible, has JSR $\alpha_n$ and the rational common quadratic Lyapunov function $x^\top L_n^{-\top}L_n^{-1}x$, and satisfies $\inf_K\lambda^*_{\rm cvx}(T_K^n;\{\alpha_nB_j\})>1$.
+\end{theorem}
+
+\begin{proof}
+Positive powers of $R_j$ are dense in its circle subgroup, and the generators $J_{j,j+1}$ of these circles generate $\mathfrak{so}(n)$ because $[J_{ab},J_{bc}]=\pm J_{ac}$; the closed semigroup is therefore $SO(n)$, which acts irreducibly on $\mathbb R^n$, so $\{B_j\}$ is irreducible. Restricted to $\mathrm{span}\{e_1,e_2,e_3\}$, $N_{L_n}$ coincides with the three-dimensional $N_L$ of Theorem~\ref{thm:explicit}, so by Lemma~\ref{lem:sections} the four-point argument gives $M_V/m_V\ge r_0$ for every $V\in\mathcal C^n_K$, with $m_V,M_V$ taken over $\{N_{L_n}=1\}\subset\mathbb R^n$. Lemma~\ref{lem:cover} with an $\varepsilon_n$-net of $SO(n)$, $\varepsilon_n<1-1/r_0$, gives $c_n>1$, and any rational $\alpha_n\in(c_n^{-1},1)$ works.
+\end{proof}
+
+The identities $B_j^\top PB_j=P$ and the rank $n(n-1)/2$ of the generated Lie algebra were checked exactly for $n=3,\dots,7$. The constants $H_n$ and $\alpha_n$ are not computed for $n\ge4$. Numerically, for $n=4$ and the block family $B_i\oplus1$, the floating-point values of $\lambda^*$ and $\lambda^*_{\rm cvx}$ on $T_K^4$ coincide with those on $T_K^3$ for $K=1,2,3$.
+
+In continuous time, $\dot x=A_{\sigma(t)}x$, a function $V_y$ that is linear on the cones of $T_K$ with gradient $g_C$ on the cone $C$ is certified at logarithmic rate $\mu$ if $g_C\cdot A_ir\le\mu y_r$ for every cone $C$, ray $r$ of $C$ and mode $i$. This implies $D^+V_y(x;A_ix)\le\mu V_y(x)$ when $V_y$ is convex, because $D^+V_y(x;\cdot)$ is the maximum of $g_C\cdot$ over the cones $C$ that contain $x$. Let $\mu^*_{\rm cvx}(T_K)$ be the infimum of certified rates over convex $V_y$.
+
+\begin{theorem}[Continuous time]\label{thm:ct}
+Let $S_z,S_x$ be the skew generators of rotations about $e_3$ and $e_1$, $L=I+2e_1e_2^\top$, $\beta=1/200$ and $A_i=LS_iL^{-1}-\beta I$. The system is uniformly exponentially stable with the rational Lyapunov function $x^\top L^{-\top}L^{-1}x$, and for every $K$
+\[
+\mu^*_{\rm cvx}(T_K)\ \ge\ \frac{\ln r_0}{5\pi}-\frac1{200}\ >\ \frac3{2200}>0 .
+\]
+\end{theorem}
+
+\begin{proof}
+With $P=L^{-\top}L^{-1}$, $A_i^\top P+PA_i=-2\beta P$. Let $V\in\mathcal C_K$ satisfy $D^+V(x;A_ix)\le\mu V(x)$. Homogeneity removes the shift: $V(Le^{tS_i}L^{-1}x)\le e^{(\mu+\beta)t}V(x)$ for $t\ge0$. Periodicity of each rotational flow ($e^{2\pi S_i}=I$) first implies $\mu+\beta\ge0$, since otherwise $V(x)<V(x)$. Every rotation is $e^{aS_z}e^{bS_x}e^{cS_z}$ with $a,c\in[0,2\pi)$, $b\in[0,\pi]$, a total forward time at most $5\pi$. As in Lemma~\ref{lem:cover}, but with exact reachability, $M_V/m_V\le e^{5\pi(\mu+\beta)}$, and the four-point bound of Theorem~\ref{thm:explicit} gives $\mu\ge\ln r_0/(5\pi)-\beta$. Finally $r_0>10/9$, $\ln(10/9)>1/10$ and $\pi<22/7$ give $\ln r_0/(5\pi)>7/1100$.
+\end{proof}
+
+The continuous-time template has the same reach. If $V_y$ is convex and certified at rate $\mu$, then $D^+V_y(x;\cdot)$ is convex and positively homogeneous, so $D^+V_y(x;A(x)x)\le\mu V_y(x)$ whenever $A(x)\in\operatorname{conv}\mathcal A$, and $V_y(x(t))\le e^{\mu t}V_y(x(0))$ along every absolutely continuous solution of $\dot x=A(x)x$. Conversely, a function that certifies the whole class certifies the constant modes. With the matrices of Theorem~\ref{thm:ct}, every solution of $\dot x=A(x)x$ with $A(x)\in\operatorname{conv}\{A_1,A_2\}$ satisfies $\frac{d}{dt}x^\top Px=-2\beta\,x^\top Px$, because $A_i^\top P+PA_i=-2\beta P$ for both modes. For example, the smooth vector field $\dot x=L\big(\theta(x)S_z+(1-\theta(x))S_x\big)L^{-1}x-\beta x$ with $\theta(x)=\frac12(1+\tanh(x_1x_3))$, a rotation about a state-dependent axis in skewed coordinates with linear damping, belongs to this class. By Theorem~\ref{thm:ct}, no convex function linear on the cones of any $T_K$ certifies a rate $\mu<3/2200$ for the class, so none proves its stability.
+
+Exact Farkas certificates confirm infeasibility of the convex continuous-time template at $\mu=3/2200$ for $K=1,2,4$ and at $\mu=1/10$ for $K=8$, so $\mu^*_{\rm cvx}(T_8)\ge1/10$. The floating-point values in Fig.~\ref{fig:ct} show that the analytic bound is far from tight.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_ct.pdf}
+\caption{Continuous time (Theorem~\ref{thm:ct}). Optimal certified logarithmic rates of the convex and the free template on $T_K$ (floating-point linear programs; numerical observation), exact infeasibility levels of the convex template (triangles), and the analytic bound $3/2200$. The true rate is $-1/200$.}
+\label{fig:ct}
+\end{figure}
+
+\section{Restoring convex completeness}\label{sec:remedy}
+
+The obstruction concerns a prescribed fan, not convexity. Two constructions adapt the fan to the system.
+
+\begin{theorem}[Exact recompilation]\label{thm:recompile}
+Let $\Sigma$ be a rational fan in $\mathbb R^3$ with $N$ rays, and let $y\in\mathbb Q^N_{>0}$ satisfy $V_y(A_ir_s)\le\lambda y_s$ for all $i,s$ (free template). Let $P_y=\mathrm{conv}\{r_s/y_s\}$ and let $\widehat\Sigma$ be the fan of cones over a triangulation of the boundary of $P_y$ whose vertices are (a) all points $r_s/G_y(r_s)$, or (b) only the vertices of $P_y$. Then $\widehat\Sigma$ is rational, has at most $2N-4$ cones, and $\lambda^*_{\rm cvx}(\widehat\Sigma)\le\lambda$.
+\end{theorem}
+
+\begin{proof}
+$G_y$ is the gauge of $P_y$ and satisfies $G_y(A_ix)\le\lambda G_y(x)$ (Lemma~\ref{lem:sound}). It is linear on the cone over each face of $P_y$, hence on every cone of $\widehat\Sigma$, so its values at the rays of $\widehat\Sigma$ define a convex interpolant equal to $G_y$, which satisfies the template inequalities at rate $\lambda$. The values are rational because $P_y$ is. A triangulated $2$-sphere with $N'\le N$ vertices has $2N'-4$ triangles.
+\end{proof}
+
+For the unscaled family of Section~\ref{sec:explicit}, exact free certificates on $T_K$ recompile by variant (b) into exact convex certificates at rates $5/4$, $11/10$, $21/20$ and $51/50$ with $36$, $100$, $261$ and $745$ rays ($K=2,4,8,16$), whereas the convex template on $T_K$ itself stays at or above $17/10$ with up to $6{,}146$ rays (Fig.~\ref{fig:remedies}). Combined with Proposition~\ref{prop:cov}, the obstruction of Theorem~\ref{thm:generic} is not invariant under a joint change of coordinates of the fan and the system: for $\mathcal F_L$ the fan $LT_K$ has exactly the values of $\mathcal F_I$ on $T_K$, which track the JSR numerically ($1.00221$ and $1.00246$ at $K=8$).
+
+\begin{theorem}[Metric-adapted certificate]\label{thm:metric}
+Let $L\in GL_3(\mathbb Q)$, $P=L^{-\top}L^{-1}$, and $A_i^\top PA_i\preceq\rho^2P$ for all $i$. For every rational $\delta\in(0,1)$ there is a rational fan $\Sigma_\delta$ with $O_L(\delta^{-1})$ rays and $\lambda^*_{\rm cvx}(\Sigma_\delta)\le\rho/(1-\delta)$.
+\end{theorem}
+
+\begin{proof}
+In $z=L^{-1}x$ the norm is $\|z\|_2$. Take rational points $p_j$ on the unit sphere (inverse stereographic images of rational parameters) and let $D=\mathrm{conv}\{p_j\}$. If every facet plane $n_f\cdot z=c_f$ of $D$ satisfies $c_f\ge(1-\delta)\|n_f\|_2$, then $(1-\delta)\|z\|_2\le h_D(z)\le\|z\|_2$ for the support function $h_D(z)=\max_jp_j\cdot z$, and $h_D(L^{-1}A_ix)\le\|L^{-1}A_ix\|_2\le\rho\|L^{-1}x\|_2\le\frac{\rho}{1-\delta}h_D(L^{-1}x)$. The function $h_D\circ L^{-1}$ is linear on the cones of the normal fan of $D$ mapped by $L$; triangulating these cones without new rays gives $\Sigma_\delta$, whose rays are the facet normals. The support error of a geodesic net of mesh $h$ on the sphere is $O(h^2)$, so $h=O(\sqrt\delta)$ and $O(\delta^{-1})$ points suffice; rational points are dense on the sphere.
+\end{proof}
+
+The construction is checked exactly: for each triangle of a computed hull, the distance condition, the support inequalities $n_f\cdot p_j\le c_f$ for all $f,j$ ($O(m^2)$ checks for $m$ points), and that the triangles form a closed oriented $2$-sphere. For $\frac{499}{500}\mathcal F_L$ with $L=I+2e_1e_2^\top$ and $\delta=1/1000$, $5000$ rational points give a fan with $9996$ rays and an exact convex certificate at rate $998/999<1$ (all checks pass; numbers up to $240$ bits; $14$\,s). With $3000$ points the distance condition fails on $314$ facets. No bound on the bit complexity of the construction is claimed. If $P$ has no rational factor $L$, the same argument with a real factor gives a fan with the same rate and number of rays, which need not be rational.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_remedies.pdf}
+\caption{Rays against certified rate for the unscaled family $\mathcal F_L$ of Fig.~\ref{fig:values} (all exact): lower bounds for the convex template on $T_K$, upper bounds for the free template on $T_K$, and the convex certificates recompiled on hull fans (Theorem~\ref{thm:recompile}, variant (b)).}
+\label{fig:remedies}
+\end{figure}
+
+\section{Computational evidence and limits}\label{sec:evidence}
+
+\paragraph{Certificates.} Table~\ref{tab:certs} lists the exact computations used in the proofs. The covering certificate of Theorem~\ref{thm:explicit} was run twice: a first program found a witness word for each of the $55{,}990{,}084$ facet evaluations ($55{,}642{,}561$ distinct grid points; all $33{,}554{,}430$ word norms checked) and stored the witness indices; a second program, without any floating-point search, regenerated the words and re-checked every inequality from the stored witnesses, with the same SHA-256 digest of the witness array. $27{,}395{,}875$ witnesses have length $24$.
+
+\begin{table}
+\caption{Exact computations (integer or rational arithmetic).}
+\label{tab:certs}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{5.2cm}p{6.8cm}}
+\toprule
+Statement & Result \\
+\midrule
+$T_K$ equals the boundary of the standard triangulation & $K\le6$: equal \\
+Covering, $H=24$, grid $120$ & $55{,}990{,}084$ checks, $0$ failures, re-checked \\
+Theorem~\ref{thm:explicit} margin & $(5001/4990)^{24}<\frac{189}{200}\cdot\frac{1117}{1000}$ \\
+Theorem~\ref{thm:robust} radius & $\delta=47/200000$ \\
+Convex $T_K$, Farkas & $\ge2,\ \tfrac95,\ \tfrac{17}{10},\ \tfrac{17}{10},\ \tfrac{17}{10}$ ($K=1,2,4,8,16$) \\
+Free $T_K$, primal & $\le\tfrac{21}{10},\ \tfrac54,\ \tfrac{11}{10},\ \tfrac{21}{20},\ \tfrac{51}{50}$ \\
+Recompiled (Thm~\ref{thm:recompile}) & rates of the free certificates; $0$ failures \\
+Sections (Lemma~\ref{lem:sections}) & $n=4,5$; $K=1,2,3$: equal \\
+Continuous time, Farkas & $\mu=\tfrac{3}{2200}$ ($K=1,2,4$), $\tfrac1{10}$ ($K=8$) \\
+Metric repair (Thm~\ref{thm:metric}) & $998/999$, $9996$ rays, $0$ failures \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Software and use of AI tools.} The linear programs are solved with SciPy (HiGHS); exact certificates use Python integers and fractions, and symbolic checks use SymPy. During the preparation of this work the authors used generative AI tools to improve the language and clarity of the text, as the authors are non-native speakers of English, and to assist in drafting text and in writing and running verification code. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the article. Every number printed in the article is re-checked by a script distributed with the code.
+
+\paragraph{Registered tests of the predictor.} Before running the linear programs we fixed and logged a predictor and an observation rule. The predictor declares \emph{stall} when the cone margin of $N_L$ is negative somewhere on a $41\times41$ grid per facet. A run is \emph{observed} to stall when $\lambda^*_{\rm cvx}(T_K)-1>2(\lambda^*(T_K)-1)$ at $K=12$ (floating-point linear programs; numerical observation). For cost reasons, the random set and the shear curve were run at $K=8$; this amendment was logged while the runs were pending. Results: $60/60$ random integer conjugations (entries in $[-2,2]$) were predicted and observed to stall; on the shear curve $L=I+te_1e_2^\top$, $t\in\{0,0.25,\dots,3\}$, $13/13$ agreed ($t=0$ tracks); no observed value fell below the certified bound $((189/200)r(L))^{1/24}$ (Fig.~\ref{fig:generic}). The certified bound is weak: at $t=2$ it is $1.0027$, while $\lambda^*_{\rm cvx}(T_8)=1.766$.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_generic.pdf}
+\caption{Left: shear curve at $K=8$, convex and free template values and the certified lower bound (floating-point; numerical observation). Right: $60$ random integer conjugations, gap between convex and free template at $K=8$ against $\kappa_2(L)$.}
+\label{fig:generic}
+\end{figure}
+
+\paragraph{A negative result at the threshold.} For $L=\mathrm{diag}(1,d,1)$ the predictor is correct for $d=1.5,1.8,1.95$ (track) but fails for $d=2.05,2.2,2.5,3$: these are outside $\mathcal E$, yet at $K=12$ the convex template still tracks the free one ($\lambda^*/\lambda^*_{\rm cvx}=1.00198/1.00211$, $1.00238/1.00246$, $1.00273/1.00285$, $1.00373/1.00418$). Overall agreement is $76/80$. Theorem~\ref{thm:generic} still applies, but for these $L$ the best four-point ratio on a grid of step $1/4$ is at most $1.0008$, so $c(L)-1$ is too small to be seen at $K\le12$. The interpolant of $N_L$ explains why (Fig.~\ref{fig:threshold}): for $d\le2.05$ it is convex on $T_K$ for every tested $K\le16$, and above the threshold the first non-convex walls appear at finer meshes the closer $d$ is to $2$ ($K=4$ for $d=3$, $K=8$ for $d=2.5$, $K=12$ for $d=2.2$). Negative slacks were re-evaluated with $60$ digits; they are not exact certificates.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_threshold.pdf}
+\caption{Diagonal conjugations $L=\mathrm{diag}(1,d,1)$; compatibility threshold $d=2$. Left: smallest relative convexity slack of the interpolant of $N_L$ over all walls of $T_K$ (floating point; $60$ digits for negative values). Right: gap between convex and free template at $K=12$ (numerical observation).}
+\label{fig:threshold}
+\end{figure}
+
+\begin{conjecture}[Sufficiency]\label{conj:suff}
+If $L\in GL_3(\mathbb R)$, $LL^\top$ is diagonal and $\kappa_2(L)<2$, then $\lambda^*_{\rm cvx}(T_K;\mathcal F_L)\to1$.
+\end{conjecture}
+
+By Theorem~\ref{thm:equiv}, the conjecture is equivalent to approximating $N_L$ uniformly by convex functions linear on the cones of $T_K$. Within one quadrant this holds for the nodal interpolant of any smooth function whose Hessian lies in $C_s$; what is missing is control of the walls between facets and on the reflection axes. The boundary case $\kappa_2(L)=2$ is a separate question.
+
+\section{Conclusion}
+
+On the standard triangulations, convexity constraints make the CPA linear program incomplete in dimension three and higher, for switched linear systems and therefore for the robust analysis of the polytopic nonlinear systems they enclose, for all but a measure-zero set of conjugated rotation families, with a gap that does not close under refinement and survives perturbations. The obstruction is a property of the fan: recompiling a free certificate on its hull fan, or adapting the fan to a quadratic Lyapunov function, restores a convex certificate. Three questions remain open: sufficiency of the compatibility condition (Conjecture~\ref{conj:suff}); explicit covering constants for $n\ge4$; and the size of the gap, since the certified bounds of Theorems~\ref{thm:generic}--\ref{thm:ct} are orders of magnitude below the observed values.
+
+\bibliography{references}
+
+\section*{Statements and Declarations}
+
+\paragraph{Funding} No funding was received for conducting this study.
+
+\paragraph{Competing interests} The authors have no competing interests to declare that are relevant to the content of this article.
+
+\paragraph{Author contributions} Conceptualization: Bassam Almogadwy; Methodology: Bassam Almogadwy, Abdulrahman Alqarafi; Formal analysis: Bassam Almogadwy; Software, validation and investigation: Abdulrahman Alqarafi; Writing -- original draft: Bassam Almogadwy; Writing -- review and editing: Bassam Almogadwy, Abdulrahman Alqarafi. Both authors contributed equally to this work and read and approved the final manuscript.
+
+\paragraph{Data availability} No external data were used. All results generated in this study, the exact certificates and the scripts that reproduce every table and figure are openly available at \url{https://github.com/asalqarafi/convex-lyapunov-template-incompleteness}. The witness file of the covering certificate (224\,MB) is not stored in the repository; the script that produced it regenerates it deterministically, and its SHA-256 digest is listed there.
+
+\paragraph{Code availability} The code is openly available at \url{https://github.com/asalqarafi/convex-lyapunov-template-incompleteness} under the MIT license.
+
+\paragraph{Ethics approval} Not applicable.
+
+\paragraph{Author information} Bassam Almogadwy, ORCID 0009-0007-5072-7004; Abdulrahman Alqarafi, ORCID 0000-0002-3155-9216. Both authors are corresponding authors.
+
+\end{document}

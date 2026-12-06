@@ -1,0 +1,1 @@
+{"fan": "hk", "t": 2, "K": 16, "N": 6146, "lam_lo": "17/10", "lam_up": "51/50", "dual_exact_ok": true, "dual_msg": "min w = 0", "dual_support": 4310, "primal_free_exact_ok": true, "primal_msg": "ok", "sec": 133.7}

@@ -1,0 +1,6 @@
+1 T^std boundary triangles: 48 hk triangles: 48 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]
+2 T^std boundary triangles: 192 hk triangles: 192 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]
+3 T^std boundary triangles: 432 hk triangles: 432 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]
+4 T^std boundary triangles: 768 hk triangles: 768 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]
+5 T^std boundary triangles: 1200 hk triangles: 1200 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]
+6 T^std boundary triangles: 1728 hk triangles: 1728 equal: True edge directions in quadrant u>=0>=v of x3=K: [(0, 1), (1, -1), (1, 0)]

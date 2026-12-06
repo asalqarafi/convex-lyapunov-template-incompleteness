@@ -1,0 +1,13 @@
+# exact_convex_bounds.py output, family L*ROT*L^{-1}, L=[[1,t,0],[0,1,0],[0,0,1]]
+{"fan": "hk", "t": 2, "K": 1, "N": 26, "lam_lo": "2", "lam_up": "21/10", "dual_exact_ok": true, "dual_support": 4, "primal_free_exact_ok": true}
+{"fan": "hk", "t": 2, "K": 2, "N": 98, "lam_lo": "9/5", "lam_up": "5/4", "dual_exact_ok": true, "dual_support": 89, "primal_free_exact_ok": true}
+{"fan": "hk", "t": 2, "K": 4, "N": 386, "lam_lo": "17/10", "lam_up": "11/10", "dual_exact_ok": true, "dual_support": 169, "primal_free_exact_ok": true}
+{"fan": "hk", "t": 2, "K": 8, "N": 1538, "lam_lo": "17/10", "lam_up": "21/20", "dual_exact_ok": true, "dual_support": 570, "primal_free_exact_ok": true}
+{"fan": "freud", "t": 0, "K": 2, "N": 98, "lam_lo": "51/50", "lam_up": "26/25", "dual_exact_ok": true, "dual_support": 69, "primal_free_exact_ok": true}
+{"fan": "freud", "t": 0, "K": 4, "N": 386, "lam_lo": "51/50", "lam_up": "101/100", "dual_exact_ok": true, "dual_support": 294, "primal_free_exact_ok": true}
+{"fan": "freud", "t": 0, "K": 8, "N": 1538, "lam_lo": "51/50", "lam_up": "201/200", "dual_exact_ok": true, "dual_support": 1024, "primal_free_exact_ok": true}
+# meaning: lambda*(fan_K) <= lam_up (exact primal y, free template) and lambda*_cvx(fan_K) >= lam_lo (exact Farkas z for the convex LP)
+{"mode": "free", "fan": "freud", "t": 0, "K": 2, "N": 98, "lam_lo": "257/250", "lam_up": "2057/2000", "dual_exact_ok": true, "dual_msg": "min w = 0", "dual_support": 88, "primal_free_exact_ok": true, "primal_msg": "ok", "sec": 0.6}
+{"mode": "free", "fan": "freud", "t": 0, "K": 4, "N": 386, "lam_lo": "5041/5000", "lam_up": "2521/2500", "dual_exact_ok": true, "dual_msg": "min w = 0", "dual_support": 306, "primal_free_exact_ok": true, "primal_msg": "ok", "sec": 4.4}
+{"mode": "free", "fan": "freud", "t": 0, "K": 8, "N": 1538, "lam_lo": "10023/10000", "lam_up": "1253/1250", "dual_exact_ok": true, "dual_msg": "min w = 0", "dual_support": 772, "primal_free_exact_ok": true, "primal_msg": "ok", "sec": 175.0}
+{"fan": "hk", "t": 2, "K": 16, "N": 6146, "lam_lo": "17/10", "lam_up": "51/50", "dual_exact_ok": true, "dual_support": 4310, "primal_free_exact_ok": true}

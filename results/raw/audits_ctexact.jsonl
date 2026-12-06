@@ -1,0 +1,4 @@
+{"K": 1, "N": 26, "rows": 360, "mu": "3/2200", "dual_exact_ok": true, "dual_msg": "min w = 0", "support": 1, "sec": 0.3}
+{"K": 2, "N": 98, "rows": 1440, "mu": "3/2200", "dual_exact_ok": true, "dual_msg": "min w = 0", "support": 29, "sec": 0.5}
+{"K": 4, "N": 386, "rows": 5760, "mu": "3/2200", "dual_exact_ok": true, "dual_msg": "min w = 0", "support": 97, "sec": 1.7}
+{"K": 8, "N": 1538, "rows": 23040, "mu": "1/10", "dual_exact_ok": true, "dual_msg": "min w = 0", "support": 477, "sec": 13.6}
